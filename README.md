@@ -210,6 +210,8 @@ NODEMAILER_PASSWORD=your_gmail_app_password
 # Google OAuth Configuration
 GOOGLE_CLIENT_ID=your_google_client_id
 GOOGLE_CLIENT_SECRET=your_google_client_secret
+# Optional: defaults to /auth/google/callback (auto-resolves current host)
+GOOGLE_CALLBACK_URL=http://localhost:3001/auth/google/callback
 
 # MongoDB Configuration
 MONGODB_URI=your_mongodb_connection_string
@@ -226,10 +228,14 @@ Replace the placeholder values with your actual credentials.
 ### 5. Start the Application
 
 ```bash
+# Production
 npm start
+
+# Local development (with nodemon)
+npm run dev
 ```
 
-The application will start using the configured server port.
+The application will start using the configured server port (default `3001`).
 
 ## 💳 Payment Integration
 
@@ -242,13 +248,14 @@ Customers can choose between:
 
 The payment integration handles the online payment process during checkout.
 
-## ☁️ Deployment
+## ☁️ Deployment (Render)
 
-The project was previously deployed using Amazon Web Services (AWS) with the custom domain:
+This repository includes a `render.yaml` Blueprint for deploying on **Render**:
 
-**shoezo.store**
-
-The application is currently offline. A new deployment using Render is planned.
+1. Connect the repository to a new **Web Service** on Render (Build Command: `npm install`, Start Command: `npm start`).
+2. Add all environment variables from `.env.example` in the Render Dashboard (including a reachable MongoDB Atlas `MONGODB_URI`).
+3. Set `GOOGLE_CALLBACK_URL` to `https://<your-render-service>.onrender.com/auth/google/callback` (or leave it unset to auto-resolve from the request host).
+4. In **Google Cloud Console → APIs & Services → Credentials**, add your Render callback URL (`https://<your-render-service>.onrender.com/auth/google/callback`) and local URL (`http://localhost:3001/auth/google/callback`) under **Authorized redirect URIs**.
 
 ## 🔮 Future Improvements
 

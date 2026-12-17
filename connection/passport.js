@@ -7,9 +7,10 @@ require ('dotenv').config()
 
 passport.use(new GoogleStrategy({
 
-    clientID:process.env.GOOGLE_CLIENT_ID,
-    clientSecret:process.env.GOOGLE_CLIENT_SECRET,
-    callbackURL:'https://shoezo.store/auth/google/callback'
+    clientID: process.env.GOOGLE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    callbackURL: process.env.GOOGLE_CALLBACK_URL || '/auth/google/callback',
+    proxy: true
 },
 //--fetch user detail
 
@@ -31,7 +32,7 @@ async (accessToken , refreshToken , profile , done)=>{
         }
     } catch (error) {
 
-        return done(err ,null)        
+        return done(error, null)
     }
 }
 

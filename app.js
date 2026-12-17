@@ -5,15 +5,12 @@ var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 const session = require('express-session')
 const nocache = require('nocache')
-const passport = require('./connection/passport')
 const methodOverride = require('method-override');
-
-
-
-
 
 var dotenv = require('dotenv')
 dotenv.config();
+
+const passport = require('./connection/passport')
 var db = require('./connection/db')
 
 
@@ -21,6 +18,9 @@ var adminRouter = require('./routes/admin');
 var usersRouter = require('./routes/users');
 
 var app = express();
+
+// Trust Render's reverse proxy so HTTPS protocol/host resolve correctly (e.g. OAuth callbacks)
+app.set('trust proxy', 1);
 
 // view engine setup 
 app.set('views', path.join(__dirname, 'views'));
