@@ -23,6 +23,14 @@ async function sendOtpEmail(email, otp, subject = "Verify your account") {
 
 async function sendViaBrevo({ email, subject, html, text }) {
   try {
+    const apiKey = (process.env.BREVO_API_KEY || "").trim();
+    if (apiKey.startsWith("xsmtpsib-")) {
+      console.error(
+        'BREVO_API_KEY starts with "xsmtpsib-" (an SMTP key). Use an API v3 key starting with "xkeysib-" from Brevo -> SMTP & API -> API Keys.'
+      );
+      return false;
+    }
+
     const senderEmail =
       process.env.BREVO_SENDER_EMAIL || process.env.NODEMAILER_EMAIL;
     if (!senderEmail) {
@@ -33,7 +41,7 @@ async function sendViaBrevo({ email, subject, html, text }) {
     const response = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
       headers: {
-        "api-key": process.env.BREVO_API_KEY,
+        "api-key": apiKey,
         "Content-Type": "application/json",
         Accept: "application/json",
       },
