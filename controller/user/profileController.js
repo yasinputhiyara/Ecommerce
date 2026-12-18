@@ -1,9 +1,9 @@
 const { User } = require("../../model/User");
-const nodemailer = require("nodemailer");
 const bcrypt = require("bcrypt");
 const session = require("express-session");
 const Address = require("../../model/Address");
 const { single } = require("../../middleware/multer");
+const { sendOtpEmail } = require("../../utils/sendEmail");
 require("dotenv").config();
 
 const loadForgetPasswordPage = async (req, res) => {
@@ -20,33 +20,7 @@ function generateOtp() {
 }
 
 const sendVerificationEmail = async (email, otp) => {
-  try {
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      port: 587,
-      secure: false,
-      requireTLS: true,
-      auth: {
-        user: process.env.NODEMAILER_EMAIL,
-        pass: process.env.NODEMAILER_PASSWORD,
-      },
-    });
-
-    const mailOptions = {
-      from: process.env.NODEMAILER_EMAIL,
-      to: email,
-      subject: "Forget Password OTP",
-      text: `Your OTP is ${otp}`,
-      html: `<b>Your OTP is ${otp}</b>`,
-    };
-
-    await transporter.sendMail(mailOptions);
-    console.log("Email sent successfully");
-    return true;
-  } catch (error) {
-    console.error("Error sending verification email", error);
-    return false;
-  }
+  return sendOtpEmail(email, otp, "Forget Password OTP");
 };
 
 // -----

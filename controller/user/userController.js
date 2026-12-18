@@ -1,7 +1,7 @@
-const nodemailer = require("nodemailer");
 const bcrypt = require("bcrypt");
 const { User } = require("../../model/User");
 const Wishlist = require("../../model/Wishlist");
+const { sendOtpEmail } = require("../../utils/sendEmail");
 require("dotenv").config();
 
 const { Brand, Category, Product } = require("../../model/Product");
@@ -24,36 +24,8 @@ function generateOtp() {
 }
 
 //Send OTP
-
 async function sendVerificationEmail(email, otp) {
-  try {
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      port: 587,
-      secure: false,
-      requireTLS: true,
-      auth: {
-        user: process.env.NODEMAILER_EMAIL,
-        pass: process.env.NODEMAILER_PASSWORD,
-        // user:"yasinputhiyara@gmail.com",
-        // pass:"tteb fuqd yeug qtpu"
-      },
-    });
-
-    const info = await transporter.sendMail({
-      from: process.env.NODEMAILER_EMAIL,
-      // from:"yasinputhiyara@gmail.com",
-      to: email,
-      subject: "Verify your account",
-      text: `Your OTP is ${otp}`,
-      html: `<b> Your OTP ${otp} </b>`,
-    });
-
-    return info.accepted.length > 0;
-  } catch (error) {
-    console.error("Error sending email", error);
-    return false;
-  }
+  return sendOtpEmail(email, otp, "Verify your account");
 }
 
 // -----
