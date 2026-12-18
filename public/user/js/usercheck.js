@@ -1,139 +1,78 @@
-// Purpose: Check if the user is logged in when accessing the cart.
-        document.addEventListener("DOMContentLoaded", () => {
-            const cartButton = document.getElementById("essenceCartBtn");
+// Check authentication before navigating to cart, wishlist, or checkout.
+function attachAuthGuard(buttonId, endpoint, loginMessage, extraHandlers = {}) {
+  const button = document.getElementById(buttonId);
+  if (!button) return;
 
-            cartButton.addEventListener("click", async (event) => {
-                event.preventDefault(); // Prevent default navigation
+  button.addEventListener("click", async (event) => {
+    event.preventDefault();
 
-                try {
-                    const response = await fetch("/cart", {
-                        method: "GET",
-                        headers: {
-                            "Content-Type": "application/json",
-                        },
-                    });
+    try {
+      const response = await fetch(endpoint, {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+      });
 
-                    if (response.status === 401) {
-                        // Show SweetAlert if the user is not logged in
-                        Swal.fire({
-                            icon: "warning",
-                            title: "Not Logged In",
-                            text: "You need to log in to access your cart.",
-                            confirmButtonText: "Login",
-                        }).then((result) => {
-                            if (result.isConfirmed) {
-                                window.location.href = "/login"; // Redirect to the login page
-                            }
-                        });
-                    } else {
-                        // Redirect to the cart page if the user is logged in
-                        window.location.href = "/cart";
-                    }
-                } catch (error) {
-                    console.error("Error checking cart access:", error);
-                    Swal.fire({
-                        icon: "error",
-                        title: "Error",
-                        text: "An unexpected error occurred. Please try again later.",
-                    });
-                }
-            });
+      if (response.status === 401) {
+        Swal.fire({
+          icon: "warning",
+          title: "Not Logged In",
+          text: loginMessage,
+          confirmButtonText: "Login",
+        }).then((result) => {
+          if (result.isConfirmed) {
+            window.location.href = "/login";
+          }
         });
+        return;
+      }
 
+      if (extraHandlers[response.status]) {
+        extraHandlers[response.status]();
+        return;
+      }
 
-        document.addEventListener("DOMContentLoaded", () => {
-            const cartButton = document.getElementById("wishlistBtn");
+      window.location.href = endpoint;
+    } catch (error) {
+      console.error(`Error checking access for ${endpoint}:`, error);
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: "An unexpected error occurred. Please try again later.",
+      });
+    }
+  });
+}
 
-            cartButton.addEventListener("click", async (event) => {
-                event.preventDefault(); // Prevent default navigation
+document.addEventListener("DOMContentLoaded", () => {
+  attachAuthGuard(
+    "essenceCartBtn",
+    "/cart",
+    "You need to log in to access your cart."
+  );
 
-                try {
-                    const response = await fetch("/wishlist", {
-                        method: "GET",
-                        headers: {
-                            "Content-Type": "application/json",
-                        },
-                    });
+  attachAuthGuard(
+    "wishlistBtn",
+    "/wishlist",
+    "You need to log in to access your wishlist."
+  );
 
-                    if (response.status === 401) {
-                        // Show SweetAlert if the user is not logged in
-                        Swal.fire({
-                            icon: "warning",
-                            title: "Not Logged In",
-                            text: "You need to log in to access your wishlist.",
-                            confirmButtonText: "Login",
-                        }).then((result) => {
-                            if (result.isConfirmed) {
-                                window.location.href = "/login"; // Redirect to the login page
-                            }
-                        });
-                    } else {
-                        // Redirect to the cart page if the user is logged in
-                        window.location.href = "/wishlist";
-                    }
-                } catch (error) {
-                    console.error("Error checking wishlist access:", error);
-                    Swal.fire({
-                        icon: "error",
-                        title: "Error",
-                        text: "An unexpected error occurred. Please try again later.",
-                    });
-                }
-            });
+  attachAuthGuard(
+    "checkoutBtn",
+    "/checkout",
+    "You need to log in to access your checkout.",
+    {
+      402: () => {
+        Swal.fire({
+          icon: "warning",
+          title: "Cart is Empty",
+          text: "You need to add items to cart to access checkout.",
+          confirmButtonText: "Shop Now",
+        }).then((result) => {
+          if (result.isConfirmed) {
+            window.location.href = "/shop";
+          }
         });
-
-
-        document.addEventListener("DOMContentLoaded", () => {
-            const cartButton = document.getElementById("checkoutBtn");
-
-            cartButton.addEventListener("click", async (event) => {
-                event.preventDefault(); // Prevent default navigation
-
-                try {
-                    const response = await fetch("/checkout", {
-                        method: "GET",
-                        headers: {
-                            "Content-Type": "application/json",
-                        },
-                    });
-
-                    if (response.status === 401) {
-                        // Show SweetAlert if the user is not logged in
-                        Swal.fire({
-                            icon: "warning",
-                            title: "Not Logged In",
-                            text: "You need to log in to access your checkout.",
-                            confirmButtonText: "Login",
-                        }).then((result) => {
-                            if (result.isConfirmed) {
-                                window.location.href = "/login"; // Redirect to the login page
-                            }
-                        });
-                    }else if(response.status == 402){ 
-                        Swal.fire({
-                            icon: "warning",
-                            title: "Cart is Empty",
-                            text: "You need to add items to cart to access checkout.",
-                            confirmButtonText: "Shop Now",
-                        }).then((result) => {
-                            if (result.isConfirmed) {
-                                window.location.href = "/shop"; // Redirect to the login page
-                            }
-                        })
-                    } else {
-                        // Redirect to the cart page if the user is logged in
-                        window.location.href = "/checkout";
-                    }
-                } catch (error) {
-                    console.error("Error checking wishlist access:", error);
-                    Swal.fire({
-                        icon: "error",
-                        title: "Error",
-                        text: "An unexpected error occurred. Please try again later.",
-                    });
-                }
-            });
-        });
-
-
-
+      },
+    }
+  );
+});
